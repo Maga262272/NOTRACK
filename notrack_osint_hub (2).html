@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOTRACK | OSINT HUB</title>
+<style>
+:root{--bg:#080d16;--sidebar:#101927;--card:#131f30;--accent:#39a9ff;--text:#e6edf3;--muted:#8293a8;--border:#26364b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+.sidebar{position:fixed;left:0;top:0;width:230px;height:100vh;background:var(--sidebar);border-right:1px solid var(--border);padding:25px 15px;overflow-y:auto;z-index:10}
+.logo{color:var(--accent);font-size:25px;font-weight:bold;letter-spacing:3px;margin-bottom:35px;text-align:center}
+.nav{display:block;padding:14px;color:var(--muted);text-decoration:none;border-radius:7px;margin-bottom:8px;cursor:pointer}
+.nav:hover,.nav.active{background:#1b3048;color:var(--accent)}
+.main{margin-left:230px;padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:30px}
+.status{color:#43d17d;font-size:13px}
+h1,h2{color:var(--accent)}
+.clock{color:var(--muted);font-size:14px}
+.panel,.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:25px;margin-bottom:25px}
+.search{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:15px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:white}
+button{background:var(--accent);color:#07111d;border:0;padding:14px 22px;border-radius:6px;cursor:pointer;font-weight:bold}
+button:hover{background:#83caff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{display:block;text-decoration:none;color:white;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card h3{color:var(--accent)}
+.card p,.result{color:var(--muted);font-size:14px;line-height:1.5}
+.tag{color:#43d17d;font-size:11px;font-weight:bold}
+.history-item{padding:10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.badge{display:inline-block;padding:6px 12px;background:#1b3048;color:var(--accent);border-radius:5px;font-size:12px;font-weight:bold}
+.premium{border-color:#d6a83c}
+.premium h2{color:#e9bd50}
+section{scroll-margin-top:20px}
+footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:750px){.sidebar{position:relative;width:100%;height:auto;display:flex;flex-wrap:wrap;gap:5px}.logo{width:100%;margin-bottom:10px}.main{margin-left:0;padding:15px}.nav{padding:10px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">NOTRACK</div>
+  <a class="nav active" href="#dashboard">⌂ Dashboard</a>
+  <a class="nav" href="#search">⌕ Recherche globale</a>
+  <a class="nav" href="#username">👤 Username Lookup</a>
+  <a class="nav" href="#idlookup">🪪 ID Lookup</a>
+  <a class="nav" href="#tools">▣ Outils OSINT</a>
+  <a class="nav" href="#premium">💎 Premium</a>
+  <a class="nav" href="#admin">⚙️ Administration</a>
+  <a class="nav" href="#history">◷ Historique</a>
+  <a class="nav" href="#about">ⓘ À propos</a>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><h1>OSINT HUB</h1><span class="status">● SYSTEM ONLINE</span></div>
+  <div><div class="clock" id="clock">00:00:00</div><span class="badge" id="plan">ADMIN</span></div>
+</header>
+
+<section id="dashboard">
+  <div class="panel">
+    <h2>Bienvenue sur NoTrack</h2>
+    <p>Centre de recherche et d'analyse d'informations publiques.</p>
+    <p>Utilisez les outils pour consulter des informations publiques, dans le respect de la vie privée.</p>
+    <h3>Accès administrateur : <span id="remaining">ILLIMITÉ</span></h3>
+  </div>
+</section>
+
+<section id="search">
+  <div class="panel">
+    <h2>Recherche globale</h2>
+    <p>Recherche publique par nom de domaine ou pseudonyme.</p>
+    <form class="search" id="searchForm">
+      <input id="query" placeholder="Exemple : example.com" required>
+      <button type="submit">RECHERCHER</button>
+    </form>
+  </div>
+</section>
+
+<section id="username">
+  <div class="panel">
+    <h2>Username Lookup</h2>
+    <p>Recherche de profils publics, notamment sur TikTok.</p>
+    <form class="search" id="usernameForm">
+      <input id="usernameInput" placeholder="Entrer un pseudonyme public" required>
+      <button type="submit">LOOKUP</button>
+    </form>
+    <div class="result" id="usernameResult"></div>
+  </div>
+</section>
+
+<section id="idlookup">
+  <div class="panel">
+    <h2>ID Lookup</h2>
+    <p>Recherche web d'un identifiant public. Cet outil ne révèle pas de données privées.</p>
+    <form class="search" id="idForm">
+      <input id="idInput" placeholder="Entrer un identifiant public" required>
+      <button type="submit">ID LOOKUP</button>
+    </form>
+    <div class="result" id="idResult"></div>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>Outils OSINT</h2>
+  <div class="grid">
+    <a class="card" href="https://dnsdumpster.com/" target="_blank" rel="noopener noreferrer"><h3>DNS Dumpster</h3><p>Informations DNS publiques sur les domaines.</p><span class="tag">NETWORK</span></a>
+    <a class="card" href="https://www.namecheckr.com/" target="_blank" rel="noopener noreferrer"><h3>NameCheckr</h3><p>Disponibilité de pseudonymes publics.</p><span class="tag">SOCIAL</span></a>
+    <a class="card" href="https://tineye.com/" target="_blank" rel="noopener noreferrer"><h3>TinEye</h3><p>Recherche inversée d'images.</p><span class="tag">IMAGES</span></a>
+    <a class="card" href="https://www.shodan.io/" target="_blank" rel="noopener noreferrer"><h3>Shodan</h3><p>Informations publiques sur les appareils connectés.</p><span class="tag">NETWORK</span></a>
+    <a class="card" href="https://web.archive.org/" target="_blank" rel="noopener noreferrer"><h3>Wayback Machine</h3><p>Archives historiques de sites Internet.</p><span class="tag">ARCHIVES</span></a>
+    <a class="card" href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer"><h3>VirusTotal</h3><p>Vérification de la réputation de domaines et fichiers.</p><span class="tag">SECURITY</span></a>
+  </div>
+</section>
+
+<section id="premium">
+  <div class="panel premium">
+    <h2>NOTRACK PREMIUM</h2>
+    <h1>10 €</h1>
+    <p>Ton accès administrateur est déjà illimité et gratuit. Aucun paiement n’est nécessaire pour toi.</p>
+    <p>✔ Username Lookup public</p><p>✔ ID Lookup public</p><p>✔ Recherche globale</p>
+    <button id="premiumButton" type="button" disabled>ACCÈS ADMIN DÉJÀ ACTIVÉ</button>
+    <p id="paymentMessage" class="result">Mode administrateur : recherches illimitées, sans paiement.</p>
+  </div>
+</section>
+
+<section id="admin">
+  <div class="panel">
+    <h2>Administration</h2>
+    <p>Mode propriétaire activé sur cette version locale.</p>
+    <span class="badge">ADMINISTRATEUR — ACCÈS ILLIMITÉ</span>
+    <p>Statut : <span id="accountStatus">ADMIN</span></p>
+    <p>Recherches utilisées : <span id="used">0</span></p>
+    <p>Recherches restantes : <span id="adminRemaining">ILLIMITÉ</span></p>
+    <p>Tu n’as pas besoin de payer ni d’activer Premium pour utiliser les recherches.</p>
+  </div>
+</section>
+
+<section id="history">
+  <h2>Historique des recherches</h2>
+  <div class="panel" id="historyList"><p>Aucune recherche effectuée.</p></div>
+  <button id="clearHistory" type="button">EFFACER L'HISTORIQUE</button>
+</section>
+
+<section id="about">
+  <div class="panel"><h2>À propos</h2><p>NOTRACK OSINT HUB — outil éducatif de recherche d'informations publiques.</p><p>Version 3.3 — Mode administrateur gratuit et illimité</p></div>
+</section>
+
+<footer>© 2026 NOTRACK OSINT HUB</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function updateClock(){ $("clock").textContent = new Date().toLocaleTimeString("fr-FR"); }
+updateClock();
+setInterval(updateClock, 1000);
+
+function getHistory(){
+  try { return JSON.parse(localStorage.getItem("notrack_history") || "[]"); }
+  catch { return []; }
+}
+
+function displayHistory(){
+  const list = $("historyList");
+  list.replaceChildren();
+  const items = getHistory();
+  if (!items.length) {
+    const p = document.createElement("p");
+    p.textContent = "Aucune recherche effectuée.";
+    list.appendChild(p);
+    return;
+  }
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.textContent = item;
+    list.appendChild(div);
+  });
+}
+
+const OWNER_ADMIN = true; // Version locale : le propriétaire bénéficie de recherches illimitées.
+function isPremium(){ return OWNER_ADMIN || localStorage.getItem("notrack_plan") === "PREMIUM"; }
+function getUsed(){ return Number(localStorage.getItem("notrack_used") || 0); }
+
+function updatePermissions(){
+  const premium = isPremium();
+  const remaining = Math.max(0, 3 - getUsed());
+  $("remaining").textContent = premium ? "ILLIMITÉ" : remaining;
+  $("adminRemaining").textContent = premium ? "ILLIMITÉ" : remaining;
+  $("used").textContent = getUsed();
+  $("plan").textContent = OWNER_ADMIN ? "ADMIN" : (premium ? "PREMIUM" : "FREE");
+  $("accountStatus").textContent = OWNER_ADMIN ? "ADMIN" : (premium ? "PREMIUM" : "FREE");
+}
+
+function performSearch(query, type){
+  query = query.trim();
+  if (!query) return false;
+  if (!isPremium() && getUsed() >= 3) {
+    alert("Limite des 3 recherches gratuites atteinte.");
+    navigateTo("premium");
+    return false;
+  }
+  if (!isPremium()) localStorage.setItem("notrack_used", String(getUsed() + 1));
+  const items = getHistory();
+  items.unshift(type + " : " + query);
+  localStorage.setItem("notrack_history", JSON.stringify(items.slice(0, 10)));
+  displayHistory();
+  updatePermissions();
+  return true;
+}
+
+function openSearch(query){
+  window.open("https://www.google.com/search?q=" + encodeURIComponent(query), "_blank", "noopener,noreferrer");
+}
+
+$("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const query = $("query").value.trim();
+  if (performSearch(query, "GLOBAL")) openSearch('"' + query + '"');
+});
+
+$("usernameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const username = $("usernameInput").value.trim().replace(/^@/, "");
+  if (performSearch(username, "USERNAME")) {
+    $("usernameResult").textContent = "Recherche des profils publics pour : @" + username;
+    openSearch("site:tiktok.com/@" + username);
+  }
+});
+
+$("idForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = $("idInput").value.trim();
+  if (performSearch(id, "ID")) {
+    $("idResult").textContent = "Recherche web de l'identifiant public : " + id;
+    openSearch('"' + id + '"');
+  }
+});
+
+// Aucun paiement requis pour le propriétaire administrateur.
+
+$("clearHistory").addEventListener("click", () => {
+  localStorage.removeItem("notrack_history");
+  displayHistory();
+});
+
+function navigateTo(hash){
+  const target = document.querySelector(hash);
+  if (!target) return;
+  target.scrollIntoView({behavior:"smooth", block:"start"});
+  document.querySelectorAll(".nav").forEach(link => {
+    link.classList.toggle("active", link.getAttribute("href") === hash);
+  });
+  history.replaceState(null, "", hash);
+}
+
+document.querySelectorAll(".nav").forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    navigateTo(link.getAttribute("href"));
+  });
+});
+
+displayHistory();
+updatePermissions();
+
+if (location.hash && document.querySelector(location.hash)) {
+  setTimeout(() => navigateTo(location.hash), 100);
+}
+</script>
+</body>
+</html>
